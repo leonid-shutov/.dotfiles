@@ -1,0 +1,20 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+  "$docs": "https://code.claude.com/docs/en/keybindings",
+  "bindings": [
+    {
+      "context": "Global",
+      "bindings": {
+        "ctrl+o": null,
+        "ctrl+e": "app:toggleTranscript"
+      }
+    },
+    {
+      "context": "Transcript",
+      "bindings": {
+        "ctrl+e": "app:toggleTranscript",
+        "ctrl+o": "transcript:toggleShowAll"
+      }
+    }
+  ]
+}

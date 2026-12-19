@@ -56,3 +56,5 @@ copy_dir env/.local $HOME/.local
 copy_file env/.ready_tmux $HOME
 cat env/.bashrc >> $HOME/.bashrc
 
+execute mkdir -p $HOME/.claude
+copy_file env/.claude/keybindings.json $HOME/.claude
