@@ -19,13 +19,16 @@ local layout = {
   { ws = "4", class = "chromium", launch = "chromium" },
   { ws = "5", class = "org.omarchy.rptui", tui = "rptui" },
 
-  -- Lettered workspaces
+  -- Lettered workspaces are named, not numbered: Omarchy's per-monitor
+  -- workspaces give 11-20 to the external LG monitor and renumber them onto
+  -- the laptop's 1-10 whenever it is unplugged. Named workspaces are left alone,
+  -- though the bar doesn't list them.
   -- SUPER + P was "Pseudo window", SUPER + SHIFT + P was "Google Photos".
-  { ws = "11", class = "Bitwarden", launch = "bitwarden-desktop", key = "P", move_key = "SUPER + SHIFT + P", name = "Passwords" },
-  { ws = "12", class = "chrome-app.hey.com__-Default", webapp = "https://app.hey.com", key = "E", name = "Email" },
+  { ws = "name:Passwords", class = "Bitwarden", launch = "bitwarden-desktop", key = "P", move_key = "SUPER + SHIFT + P", name = "Passwords" },
+  { ws = "name:Email", class = "chrome-app.hey.com__-Default", webapp = "https://app.hey.com", key = "E", name = "Email" },
   -- SUPER + C was quattro's "Universal copy", so universal copy is gone here;
   -- plain CTRL + C is unaffected.
-  { ws = "14", class = "chrome-claude.ai__-Default", webapp = "https://claude.ai", key = "C", name = "Claude" },
+  { ws = "name:Claude", class = "chrome-claude.ai__-Default", webapp = "https://claude.ai", key = "C", name = "Claude" },
 }
 
 local wait_for_chromium =
