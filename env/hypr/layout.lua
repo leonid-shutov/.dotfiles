@@ -3,15 +3,19 @@
 -- personal file (not an Omarchy default), so `omarchy refresh hyprland` will
 -- never recreate or overwrite it.
 --
--- One row per app. `key` is optional; when set, SUPER + <key> focuses that
--- workspace, overriding whatever Omarchy bound the key to. `move_key` binds a
--- second combo that sends the focused window there.
+-- One row per app, launched by `launch` (a desktop app), `webapp` (a URL in the
+-- browser), or `tui` (a terminal command, wrapped in a terminal window). `key` is
+-- optional; when set, SUPER + <key> focuses that workspace, overriding whatever
+-- Omarchy bound the key to. `move_key` binds a second combo that sends the
+-- focused window there.
 
 local layout = {
   -- Numbered workspaces
   { ws = "1", class = "kitty", launch = "kitty" },
   { ws = "2", class = "firefox", launch = "firefox" },
-  { ws = "3", class = "org.telegram.desktop", launch = "Telegram" },
+  -- tuigram is a TUI, so it runs inside a terminal window; omarchy-launch-tui
+  -- gives it the app-id org.omarchy.tuigram and Omarchy's terminal styling.
+  { ws = "3", class = "org.omarchy.tuigram", tui = "tuigram" },
   { ws = "4", class = "chromium", launch = "chromium" },
   -- Lowercase since the --ozone-platform=wayland flag (see
   -- ~/.config/spotify-flags.conf) made Spotify a native Wayland client; it
@@ -42,6 +46,10 @@ local layout = {
 for _, app in ipairs(layout) do
   if app.webapp then
     o.exec_on_start(o.launch_webapp(app.webapp))
+  elseif app.tui then
+    -- Not o.launch_on_start: omarchy-launch-tui already wraps the command in
+    -- `setsid uwsm-app --` itself, so o.launch would double-wrap it.
+    o.exec_on_start("omarchy-launch-tui " .. app.tui)
   elseif app.launch then
     o.launch_on_start(app.launch)
   end
