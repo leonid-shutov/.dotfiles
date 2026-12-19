@@ -46,8 +46,15 @@ copy_file() {
     execute cp $from $to/$name
 }
 
-append() {
-  execute cat $1 >> $2
+append_missing() {
+    while IFS= read -r line; do
+        [[ -z $line ]] && continue
+        grep -qxF -- "$line" $2 && continue
+        log "append: $line >> $2"
+        if [[ $dry != "1" ]]; then
+            echo "$line" >> $2
+        fi
+    done < $1
 }
 
 cd $script_dir
@@ -56,5 +63,5 @@ copy_file env/.config/spotify-flags.conf $HOME/.config
 
 copy_dir env/.local $HOME/.local
 copy_file env/.ready_tmux $HOME
-cat env/.bashrc >> $HOME/.bashrc
+append_missing env/.bashrc $HOME/.bashrc
 
