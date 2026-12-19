@@ -65,3 +65,7 @@ copy_dir env/.local $HOME/.local
 copy_file env/.ready_tmux $HOME
 append_missing env/.bashrc $HOME/.bashrc
 
+for file in env/hypr/*.lua; do
+    execute cp $file $HOME/.config/hypr/
+done
+
