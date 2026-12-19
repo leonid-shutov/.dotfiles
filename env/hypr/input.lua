@@ -19,16 +19,19 @@ hl.config({
   },
 })
 
--- The Bluetooth keyboard pairs in Mac mode (it enumerates as Apple 05AC:024F), so its
--- bottom row is already Ctrl-Option-Command with SUPER next to the spacebar. Skip the
--- global altwin swap here; applying it would move SUPER back onto the outboard key.
+-- The Bluetooth keyboard is in Mac mode (Apple 05AC:024F over Bluetooth, 05AC:0256 over
+-- USB), so its bottom row is already Ctrl-Option-Command with SUPER next to the spacebar.
+-- Skip the global altwin swap here; applying it would move SUPER back onto the outboard
+-- key. Over the cable it shows up under different names, so those need the exemption too.
 -- Per-device kb_options replace the global value rather than merging, so ctrl:nocaps
 -- has to be repeated.
-hl.device({
-  name = "bt-keyboard",
-  kb_layout = "us,ru",
-  kb_options = "ctrl:nocaps",
-})
+for _, name in ipairs({ "bt-keyboard", "hfd.cn-usb-device", "hfd.cn-usb-device-keyboard" }) do
+  hl.device({
+    name = name,
+    kb_layout = "us,ru",
+    kb_options = "ctrl:nocaps",
+  })
+end
 
 -- Everything else that used to be in input.conf is now an Omarchy default, so
 -- there is no need to repeat it here: repeat_rate = 40, repeat_delay = 250,
