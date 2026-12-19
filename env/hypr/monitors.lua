@@ -18,7 +18,18 @@ hl.monitor({
   scale = omarchy_monitor_scale,
 })
 
--- External displays fall back to Hyprland's auto-detection.
+-- Dell U2725QE (27" 4K). Scale 2 gives 1920x1080 logical pixels: the monitor
+-- sits further away than the laptop panel, so it needs ~1.33x the laptop's
+-- physical size per logical pixel. Integer scale also keeps XWayland apps sharp.
+-- Pinned to 120Hz because "preferred" selects 60Hz.
+hl.monitor({
+  output = "desc:Dell Inc. DELL U2725QE 9JP0C34",
+  mode = "3840x2160@120",
+  position = "auto",
+  scale = 2,
+})
+
+-- Other external displays fall back to Hyprland's auto-detection.
 
 -- Configure a specific monitor.
 -- hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "0x0", scale = 1 })
