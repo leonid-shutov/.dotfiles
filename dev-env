@@ -69,3 +69,5 @@ for file in env/hypr/*.lua; do
     execute cp $file $HOME/.config/hypr/
 done
 
+execute mkdir -p $HOME/.claude
+copy_file env/.claude/keybindings.json $HOME/.claude
