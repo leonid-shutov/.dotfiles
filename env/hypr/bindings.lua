@@ -18,6 +18,8 @@
 hl.unbind("SUPER + SHIFT + W")
 o.bind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" })
 
+o.rebind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus-tui rptui")
+
 -- SUPER + SPACE is the keyboard layout toggle now, so the Omarchy menu moves to a free key.
 o.bind("SUPER + M", "Omarchy menu", "omarchy-menu toggle")
 
