@@ -28,9 +28,12 @@ local layout = {
   { ws = "14", class = "chrome-claude.ai__-Default", webapp = "https://claude.ai", key = "C", name = "Claude" },
 }
 
+local wait_for_chromium =
+  'for _ in $(seq 100); do [ -S "${XDG_CONFIG_HOME:-$HOME/.config}/chromium/SingletonSocket" ] && break; sleep 0.1; done; '
+
 for _, app in ipairs(layout) do
   if app.webapp then
-    o.exec_on_start(o.launch_webapp(app.webapp))
+    o.exec_on_start(wait_for_chromium .. o.launch_webapp(app.webapp))
   elseif app.tui then
     -- Not o.launch_on_start: omarchy-launch-tui already wraps the command in
     -- `setsid uwsm-app --` itself, so o.launch would double-wrap it.
