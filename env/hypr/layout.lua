@@ -26,21 +26,9 @@ local layout = {
   -- SUPER + P was "Pseudo window".
   { ws = "11", class = "Bitwarden", launch = "bitwarden-desktop", key = "P", name = "Passwords" },
   { ws = "12", class = "chrome-app.hey.com__-Default", webapp = "https://app.hey.com", key = "E", name = "Email" },
-  -- No key on purpose: SUPER + H is "Focus left" (bindings.lua). The old config
-  -- bound SUPER + H here too, but navigation.conf was sourced later and won, so
-  -- this workspace has effectively never had a key.
-  { ws = "13", class = "chrome-app.hey.com__calendar_weeks_-Default", webapp = "https://app.hey.com/calendar/weeks/" },
   -- SUPER + C was quattro's "Universal copy", so universal copy is gone here;
   -- plain CTRL + C is unaffected.
   { ws = "14", class = "chrome-claude.ai__-Default", webapp = "https://claude.ai", key = "C", name = "Claude" },
-  -- SUPER + S was "Toggle scratchpad". SUPER + ALT + S still moves a window
-  -- there, but nothing brings the scratchpad back into view.
-  { ws = "15", class = "steam", launch = "steam", key = "S", name = "Steam" },
-  { ws = "16", class = "chrome-discord.com__channels_@me-Default", webapp = "https://discord.com/channels/@me", key = "D", name = "Discord" },
-
-  -- Reserved for games: nothing launches or is pinned here, it is only a place
-  -- to send a window to. SUPER + SHIFT + A was the ChatGPT web app.
-  { ws = "17", key = "A", move_key = "SUPER + SHIFT + A", name = "Games" },
 }
 
 for _, app in ipairs(layout) do
