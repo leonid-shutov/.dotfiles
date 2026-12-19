@@ -17,10 +17,7 @@ local layout = {
   -- gives it the app-id org.omarchy.tuigram and Omarchy's terminal styling.
   { ws = "3", class = "org.omarchy.tuigram", tui = "tuigram" },
   { ws = "4", class = "chromium", launch = "chromium" },
-  -- Lowercase since the --ozone-platform=wayland flag (see
-  -- ~/.config/spotify-flags.conf) made Spotify a native Wayland client; it
-  -- reported the XWayland class "Spotify" before that.
-  { ws = "5", class = "spotify", launch = "spotify" },
+  { ws = "5", class = "org.omarchy.rptui", tui = "rptui" },
 
   -- Lettered workspaces
   -- SUPER + P was "Pseudo window".
