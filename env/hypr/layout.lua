@@ -20,8 +20,8 @@ local layout = {
   { ws = "5", class = "org.omarchy.rptui", tui = "rptui" },
 
   -- Lettered workspaces
-  -- SUPER + P was "Pseudo window".
-  { ws = "11", class = "Bitwarden", launch = "bitwarden-desktop", key = "P", name = "Passwords" },
+  -- SUPER + P was "Pseudo window", SUPER + SHIFT + P was "Google Photos".
+  { ws = "11", class = "Bitwarden", launch = "bitwarden-desktop", key = "P", move_key = "SUPER + SHIFT + P", name = "Passwords" },
   { ws = "12", class = "chrome-app.hey.com__-Default", webapp = "https://app.hey.com", key = "E", name = "Email" },
   -- SUPER + C was quattro's "Universal copy", so universal copy is gone here;
   -- plain CTRL + C is unaffected.
