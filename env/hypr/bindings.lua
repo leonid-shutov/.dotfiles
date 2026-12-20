@@ -14,9 +14,8 @@
 
 -- Applications ---------------------------------------------------------------
 
--- Quattro's default for SUPER + SHIFT + W is Omawrite, so unbind it first.
-hl.unbind("SUPER + SHIFT + W")
-o.bind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" })
+-- Quattro's default for SUPER + SHIFT + W is Omawrite.
+o.rebind("SUPER + SHIFT + W", "Typora", { launch = "typora --enable-wayland-ime" })
 
 o.rebind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus-tui rptui")
 
@@ -35,15 +34,13 @@ o.rebind("SUPER + M", "Omarchy menu", "omarchy-menu toggle")
 -- Cycle between the us and ru layouts set in input.lua. SUPER + SPACE is Mac-style: SUPER
 -- is the key next to the spacebar on both keyboards -- physically Alt on the Surface
 -- (altwin swap in input.lua), physically Command on the Mac-mode Bluetooth keyboard.
-hl.unbind("SUPER + SPACE")
-o.bind("SUPER + SPACE", "Switch keyboard layout", "hyprctl switchxkblayout all next")
+o.rebind("SUPER + SPACE", "Switch keyboard layout", "hyprctl switchxkblayout all next")
 
 -- Navigation -----------------------------------------------------------------
 
 -- Vim-style focus movement. SUPER + L defaults to "Toggle workspace layout".
-o.bind("SUPER + H", "Focus left", hl.dsp.focus({ direction = "l" }))
-hl.unbind("SUPER + L")
-o.bind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
+o.rebind("SUPER + H", "Focus left", hl.dsp.focus({ direction = "l" }))
+o.rebind("SUPER + L", "Focus right", hl.dsp.focus({ direction = "r" }))
 
 -- Examples -------------------------------------------------------------------
 

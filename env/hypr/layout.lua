@@ -50,12 +50,10 @@ for _, app in ipairs(layout) do
   end
 
   if app.key then
-    hl.unbind("SUPER + " .. app.key)
-    o.bind("SUPER + " .. app.key, app.name .. " workspace", hl.dsp.focus({ workspace = app.ws }))
+    o.rebind("SUPER + " .. app.key, app.name .. " workspace", hl.dsp.focus({ workspace = app.ws }))
   end
 
   if app.move_key then
-    hl.unbind(app.move_key)
-    o.bind(app.move_key, "Move window to " .. app.name .. " workspace", hl.dsp.window.move({ workspace = app.ws }))
+    o.rebind(app.move_key, "Move window to " .. app.name .. " workspace", hl.dsp.window.move({ workspace = app.ws }))
   end
 end
