@@ -10,7 +10,7 @@ cdc() {
     selected=$(find $HOME -maxdepth 2 -mindepth 1 -type d | fzf)
 
     if [[ -z "$selected" ]]; then
-        exit 0
+        return 0
     fi
 
     selected_name=$(basename "$selected" | tr ".,: " "____")
