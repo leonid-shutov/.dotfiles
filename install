@@ -3,7 +3,8 @@
 # Links the dotfiles into $HOME: common/ everywhere, omarchy/ on Omarchy.
 #
 #   ./install                 link, then rebuild the bat cache
-#   ./install setup [name]    link, then run setup/* (only those matching name)
+#   ./install setup [name]    link, then run setup/* (only those matching name):
+#                             a script, or a folder with its files and a run script
 #   ./install --dry ...       print what would change and touch nothing
 #
 # Kept to bash 3.2 so it runs on macOS as shipped.
@@ -63,8 +64,9 @@ if command -v bat >/dev/null; then
 fi
 
 if [[ $setup == 1 ]]; then
-  for script in "$repo"/setup/*; do
-    name=$(basename "$script")
+  for entry in "$repo"/setup/*; do
+    name=$(basename "$entry") script=$entry
+    [[ -d $entry ]] && script=$entry/run
     [[ -x $script && $name == *"$filter"* ]] || continue
     say "setup $name"
     act "$script"
