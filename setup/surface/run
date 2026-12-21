@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
+#
+# Microsoft Surface (x86) on Omarchy: the linux-surface kernel, which brings
+# the touchscreen. Everything it needs sits in this folder; on any other
+# machine it exits at once.
 
 set -euo pipefail
 
 omarchy-hw-surface && omarchy-hw-x86 || exit 0
 
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-repo="$script_dir/.."
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 key_fpr=87DEFA4AB94A99A4C8C3112556C464BAAC421453
 
 if ! sudo pacman-key --list-keys "$key_fpr" &>/dev/null; then
@@ -21,11 +24,15 @@ if ! sudo pacman-key --list-keys "$key_fpr" &>/dev/null; then
 fi
 sudo pacman-key --lsign-key "$key_fpr"
 
-sudo install -Dm644 "$repo/system/etc/pacman.d/custom-repos.conf" /etc/pacman.d/custom-repos.conf
+# The repo goes in its own file, and pacman.conf gets an Include line for it.
+sudo install -Dm644 "$dir/custom-repos.conf" /etc/pacman.d/custom-repos.conf
 
-# install links this hook into ~/.config/omarchy/hooks, where it keeps the repo
-# in pacman.conf across Omarchy refreshes. Run it once now for the first time.
-bash "$repo/omarchy/.config/omarchy/hooks/pre-refresh-pacman.d/add-custom-repo"
+# `omarchy refresh pacman` rewrites pacman.conf from its template and drops the
+# Include line. Omarchy runs this hook right after the rewrite to put it back.
+hook=$HOME/.config/omarchy/hooks/pre-refresh-pacman.d/add-custom-repo
+mkdir -p "$(dirname "$hook")"
+ln -sfn "$dir/add-custom-repo" "$hook"
+bash "$hook"
 
 omarchy update
 sudo pacman -S --needed linux-surface linux-surface-headers iptsd
