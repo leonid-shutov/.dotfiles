@@ -2,7 +2,8 @@
 
 set -e
 
-sudo pacman -S --needed ninja cmake gcc make gettext curl glibc ripgrep fzf
+# ripgrep backs Telescope live_grep, fzf backs cdc and cdd.
+sudo pacman -S --needed ripgrep fzf
 
 sh -c 'curl -fLo "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/site/autoload/plug.vim --create-dirs \
   https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
