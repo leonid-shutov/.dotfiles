@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-omarchy-hw-surface && omarchy-hw-x86 || exit 0
+command -v omarchy-hw-surface >/dev/null && omarchy-hw-surface && omarchy-hw-x86 || exit 0
 
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 key_fpr=87DEFA4AB94A99A4C8C3112556C464BAAC421453
