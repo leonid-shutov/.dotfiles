@@ -53,10 +53,14 @@ for layer in "${layers[@]}"; do
   done < <(cd "$repo/$layer" && find . -type f -print0)
 done
 
-bashrc_line='source $HOME/.config/bash/dotfiles.sh'
-if ! grep -qxF "$bashrc_line" "$HOME/.bashrc" 2>/dev/null; then
-  say "append to ~/.bashrc: $bashrc_line"
-  [[ $dry == 1 ]] || printf '%s\n' "$bashrc_line" >> "$HOME/.bashrc"
+case ${SHELL##*/} in
+  zsh) rc=.zshrc ;;
+  *) rc=.bashrc ;;
+esac
+rc_line='source $HOME/.config/shell/dotfiles.sh'
+if ! grep -qxF "$rc_line" "$HOME/$rc" 2>/dev/null; then
+  say "append to ~/$rc: $rc_line"
+  [[ $dry == 1 ]] || printf '%s\n' "$rc_line" >> "$HOME/$rc"
 fi
 
 # bat, and delta through it, sees the custom theme only after a rebuild, and a

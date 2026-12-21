@@ -1,5 +1,6 @@
-# Shell functions from the dotfiles repo. ~/.bashrc sources this file; the
-# installer adds that line.
+# Shell functions from the dotfiles repo, for bash and zsh alike. The rc file
+# of the login shell (~/.bashrc or ~/.zshrc) sources this file; install adds
+# that line.
 
 cdd() {
   selected=$(find $HOME -maxdepth 2 -mindepth 1 -type d | fzf)
