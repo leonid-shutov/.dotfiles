@@ -1,2 +1,1 @@
-source $HOME/.local/scripts/cdd
-source $HOME/.local/scripts/cdc
+source $HOME/.config/bash/dotfiles.sh

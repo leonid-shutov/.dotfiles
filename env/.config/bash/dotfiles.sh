@@ -1,3 +1,19 @@
+# Shell functions from the dotfiles repo. ~/.bashrc sources this file; the
+# installer adds that line.
+
+cdd() {
+  selected=$(find $HOME -maxdepth 2 -mindepth 1 -type d | fzf)
+
+  echo $selected
+
+  if [[ -z "$selected" ]]; then
+    return 0
+  fi
+
+  cd "$selected"
+  nvim .
+}
+
 init_tmux() {
   if [[ -x ./.ready_tmux ]]; then
       ./.ready_tmux

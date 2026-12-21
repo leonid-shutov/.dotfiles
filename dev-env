@@ -64,7 +64,6 @@ copy_dir env/.config $HOME/.config
 command -v bat >/dev/null && execute bat cache --build
 copy_file env/.config/spotify-flags.conf $HOME/.config
 
-copy_dir env/.local $HOME/.local
 copy_file env/.ready_tmux $HOME
 append_missing env/.bashrc $HOME/.bashrc
 
