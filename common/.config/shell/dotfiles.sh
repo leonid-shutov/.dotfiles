@@ -2,6 +2,11 @@
 # of the login shell (~/.bashrc or ~/.zshrc) sources this file; install adds
 # that line.
 
+# lazygit on macOS reads ~/Library/Application Support, not ~/.config.
+if [[ $(uname) == Darwin ]]; then
+  export LG_CONFIG_FILE=$HOME/.config/lazygit/config.yml
+fi
+
 cdd() {
   selected=$(find $HOME -maxdepth 2 -mindepth 1 -type d | fzf)
 
