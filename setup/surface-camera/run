@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+#
+# Surface Pro 8 front camera: the patched ov5693 driver as a DKMS package
+# (ov5693-surface/README.md explains the patches), libcamera for PipeWire, cam
+# for testing, and the user settings that hand the camera to apps. Everything
+# it needs sits in this folder. Run after setup/surface, which brings the
+# linux-surface kernel and headers. On any other machine it exits at once.
+
+set -euo pipefail
+shopt -s nullglob
+
+[[ $(cat /sys/class/dmi/id/product_name 2>/dev/null) == "Surface Pro 8" ]] || exit 0
+
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+src=$dir/ov5693-surface
+ver=$(sed -n 's/^PACKAGE_VERSION="\(.*\)"$/\1/p' "$src/dkms.conf")
+pkg=ov5693-surface/$ver
+dst=/usr/src/ov5693-surface-$ver
+
+sudo pacman -S --needed dkms pipewire-libcamera libcamera-tools
+
+# Docs-only changes are copied without a rebuild.
+rebuild=0
+if ! diff -rq "$src" "$dst" &>/dev/null; then
+    for f in dkms.conf Makefile check-base.sh ov5693.c; do
+        cmp -s "$src/$f" "$dst/$f" || rebuild=1
+    done
+    sudo rm -rf "$dst"
+    sudo cp -r "$src" "$dst"
+    sudo chown -R root:root "$dst"
+fi
+
+if (( rebuild )) && [[ -n $(dkms status "$pkg" 2>/dev/null) ]]; then
+    sudo dkms remove "$pkg" --all
+fi
+
+# Exit 77 is DKMS skipping a kernel outside BUILD_EXCLUSIVE_KERNEL.
+for build in /usr/lib/modules/*-surface/build; do
+    kver=$(basename "$(dirname "$build")")
+    [[ $(dkms status "$pkg" -k "$kver" 2>/dev/null) == *installed* ]] && continue
+    sudo dkms install "$pkg" -k "$kver" || (( $? == 77 ))
+done
+
+# Same rule as ./install: a different file already in place is reported and
+# left alone.
+link() {
+    local src=$1 dst=$2 shown=${2/#$HOME/\~}
+    [[ -L $dst && $(readlink "$dst") == "$src" ]] && return
+    if [[ -f $dst && ! -L $dst ]] && ! cmp -s "$src" "$dst"; then
+        echo "differs, skipped: $shown"
+        echo "  diff '$dst' '$src'"
+        return
+    fi
+    echo "link $shown"
+    mkdir -p "$(dirname "$dst")"
+    ln -sfn "$src" "$dst"
+}
+
+link "$dir/ipu6-hide-raw-nodes.conf" "$HOME/.config/wireplumber/wireplumber.conf.d/ipu6-hide-raw-nodes.conf"
+
+# The profile each Firefox install starts with; its folder name differs per
+# machine. Nothing happens where Firefox has never run.
+for root in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
+    [[ -f $root/installs.ini ]] || continue
+    while IFS= read -r profile; do
+        [[ $profile == /* ]] || profile=$root/$profile
+        if [[ -d $profile ]]; then
+            link "$dir/firefox-user.js" "$profile/user.js"
+        fi
+    done < <(sed -n 's/^Default=//p' "$root/installs.ini" | sort -u)
+done
+
+# chromium-flags.conf stays Omarchy's file; only the WebRTC feature that takes
+# cameras from PipeWire is added to it. If Omarchy rewrites the file, run this
+# again.
+flags=$HOME/.config/chromium-flags.conf
+if ! grep -qs 'WebRtcPipeWireCamera' "$flags"; then
+    if grep -qs '^--enable-features=' "$flags"; then
+        sed -i '/^--enable-features=/s/$/,WebRtcPipeWireCamera/' "$flags"
+    else
+        echo '--enable-features=WebRtcPipeWireCamera' >> "$flags"
+    fi
+    echo "add WebRtcPipeWireCamera to ~/.config/chromium-flags.conf"
+fi
