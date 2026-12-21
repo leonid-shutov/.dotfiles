@@ -59,6 +59,9 @@ append_missing() {
 
 cd $script_dir
 copy_dir env/.config $HOME/.config
+# bat (and delta through it) only sees the custom theme once its cache is
+# rebuilt, and a bat upgrade invalidates the old cache.
+command -v bat >/dev/null && execute bat cache --build
 copy_file env/.config/spotify-flags.conf $HOME/.config
 
 copy_dir env/.local $HOME/.local
