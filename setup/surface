@@ -5,7 +5,7 @@ set -euo pipefail
 omarchy-hw-surface && omarchy-hw-x86 || exit 0
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-env_dir="$script_dir/../env"
+repo="$script_dir/.."
 key_fpr=87DEFA4AB94A99A4C8C3112556C464BAAC421453
 
 if ! sudo pacman-key --list-keys "$key_fpr" &>/dev/null; then
@@ -21,11 +21,11 @@ if ! sudo pacman-key --list-keys "$key_fpr" &>/dev/null; then
 fi
 sudo pacman-key --lsign-key "$key_fpr"
 
-sudo install -Dm644 "$env_dir/pacman/custom-repos.conf" /etc/pacman.d/custom-repos.conf
+sudo install -Dm644 "$repo/system/etc/pacman.d/custom-repos.conf" /etc/pacman.d/custom-repos.conf
 
 hook_dir="$HOME/.config/omarchy/hooks/pre-refresh-pacman.d"
 mkdir -p "$hook_dir"
-cp "$env_dir/omarchy/hooks/pre-refresh-pacman.d/add-custom-repo" "$hook_dir/add-custom-repo"
+cp "$repo/omarchy/.config/omarchy/hooks/pre-refresh-pacman.d/add-custom-repo" "$hook_dir/add-custom-repo"
 bash "$hook_dir/add-custom-repo"
 
 omarchy update
