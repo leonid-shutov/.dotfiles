@@ -23,11 +23,11 @@ local layout = {
   { ws = "special:scratchpad silent", class = "Bitwarden", launch = "bitwarden-desktop" },
 
   -- Lettered workspaces are named, not numbered: Omarchy's per-monitor
-  -- workspaces give 11-20 to the external LG monitor and renumber them onto
+  -- workspaces give 11-20 to the external monitor and renumber them onto
   -- the laptop's 1-10 whenever it is unplugged. Named workspaces are left alone,
   -- though the bar doesn't list them.
   { ws = "name:Email", class = "chrome-app.hey.com__-Default", webapp = "https://app.hey.com", key = "E" },
-  -- SUPER + C was quattro's "Universal copy", so universal copy is gone here;
+  -- SUPER + C is Omarchy's "Universal copy", so universal copy is gone here;
   -- plain CTRL + C is unaffected.
   { ws = "name:Claude", class = "chrome-claude.ai__-Default", webapp = "https://claude.ai", key = "C" },
 }
