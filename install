@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+#
+# Links the dotfiles into $HOME: common/ everywhere, omarchy/ on Omarchy.
+#
+#   ./install                 link, then rebuild the bat cache
+#   ./install setup [name]    link, then run setup/* (only those matching name)
+#   ./install --dry ...       print what would change and touch nothing
+#
+# Kept to bash 3.2 so it runs on macOS as shipped.
+
+set -euo pipefail
+
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+dry=0 setup=0 filter=
+
+for arg; do
+  case $arg in
+    --dry) dry=1 ;;
+    setup) setup=1 ;;
+    *) filter=$arg ;;
+  esac
+done
+
+say() { if [[ $dry == 1 ]]; then echo "[dry] $*"; else echo "$*"; fi; }
+act() { [[ $dry == 1 ]] || "$@"; }
+
+# A file already in place becomes a link only when it matches the repo. One
+# that differs was changed outside the repo (an Omarchy migration, an app
+# saving its settings), so it is reported and left alone.
+link() {
+  local src=$1 dst=$2 shown=${2/#$HOME/\~}
+  [[ -L $dst && $(readlink "$dst") == "$src" ]] && return
+  if [[ -f $dst && ! -L $dst ]] && ! cmp -s "$src" "$dst"; then
+    echo "differs, skipped: $shown"
+    echo "  diff '$dst' '$src'"
+    return
+  fi
+  say "link $shown"
+  act mkdir -p "$(dirname "$dst")"
+  act ln -sfn "$src" "$dst"
+}
+
+layers=(common)
+command -v omarchy >/dev/null && layers+=(omarchy)
+
+for layer in "${layers[@]}"; do
+  while IFS= read -r -d '' file; do
+    file=${file#./}
+    link "$repo/$layer/$file" "$HOME/$file"
+  done < <(cd "$repo/$layer" && find . -type f -print0)
+done
+
+bashrc_line='source $HOME/.config/bash/dotfiles.sh'
+if ! grep -qxF "$bashrc_line" "$HOME/.bashrc" 2>/dev/null; then
+  say "append to ~/.bashrc: $bashrc_line"
+  [[ $dry == 1 ]] || printf '%s\n' "$bashrc_line" >> "$HOME/.bashrc"
+fi
+
+# bat, and delta through it, sees the custom theme only after a rebuild, and a
+# bat upgrade invalidates the old cache.
+if command -v bat >/dev/null; then
+  act bat cache --build >/dev/null
+fi
+
+if [[ $setup == 1 ]]; then
+  for script in "$repo"/setup/*; do
+    name=$(basename "$script")
+    [[ -x $script && $name == *"$filter"* ]] || continue
+    say "setup $name"
+    act "$script"
+  done
+fi
