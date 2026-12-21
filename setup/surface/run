@@ -34,7 +34,9 @@ mkdir -p "$(dirname "$hook")"
 ln -sfn "$dir/add-custom-repo" "$hook"
 bash "$hook"
 
-omarchy update
-sudo pacman -S --needed linux-surface linux-surface-headers iptsd
+if ! pacman -Q linux-surface linux-surface-headers iptsd &>/dev/null; then
+    omarchy update
+    sudo pacman -S --needed linux-surface linux-surface-headers iptsd
+fi
 
-omarchy kernel set linux-surface
+[[ $(omarchy kernel get) == linux-surface ]] || omarchy kernel set linux-surface
