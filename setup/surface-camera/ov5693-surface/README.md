@@ -40,6 +40,8 @@ in `drivers/media/i2c/ov5693.c`:
 - `0004-ov5693-mode-configure-on-stream-on.patch` - fix 3
 - `check-base.sh` - PRE_BUILD guard: refuses to build when the kernel's stock
   ov5693.c differs from the one the patches were made against
+- `repro-0004.sh` - reproduces the stale-mode bug fix 3 addresses on the
+  stock module and checks 0004 alone fixes it; needs sudo, stops WirePlumber
 - `dkms.conf`, `Makefile`
 
 `ov5693.c.v7.3.10` + 0001..0004 in order reproduces `ov5693.c` exactly.
