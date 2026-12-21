@@ -24,8 +24,10 @@ in `drivers/media/i2c/ov5693.c`:
    without it Meet most likely gets a black picture.
    Upstream: NOT in 7.4.
 3. `ov5693_mode_configure()` is called on every stream-on, not only on
-   runtime resume, so a resolution change within the 1 s autosuspend delay
-   is applied.
+   runtime resume, so a format set while the sensor is still powered (after
+   a stream shorter than the 1 s autosuspend, or with power/control=on) is
+   applied. Reproduced against the stock module and confirmed fixed by
+   reading the sensor's output-size registers, 2026-12-21.
    Upstream: NOT in 7.4.
 
 ## Files

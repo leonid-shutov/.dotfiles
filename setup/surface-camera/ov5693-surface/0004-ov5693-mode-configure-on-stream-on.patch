@@ -1,8 +1,13 @@
 Subject: media: i2c: ov5693: apply the selected mode on every stream-on
 
 ov5693_mode_configure() only ran from the runtime-PM resume path, so a
-format change made while the sensor was still powered (within the 1 s
-autosuspend delay, e.g. WebRTC renegotiation) never reached the sensor.
+format set while the sensor was still runtime-active never reached it: the
+next stream-on kept the old mode. Seen on a Surface Pro 8 by reading the
+output-size registers (0x3808/0x380a) while streaming, switching 2592x1944
+to 1296x972: with power/control=on every switch kept 2592x1944, and with the
+default autosuspend it happened now and then after a first stream shorter
+than 1 s. A longer stream lets the sensor suspend right away, so resume
+reprograms the mode. With this change every switch was applied.
 
 Own change. Not upstream as of 7.4.
 ---
