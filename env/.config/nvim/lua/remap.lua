@@ -2,8 +2,8 @@
 vim.g.mapleader = " "
 
 -- Mappings
-vim.keymap.set('n', '<C-j>', ':cnext<CR>', { silent = true })
-vim.keymap.set('n', '<C-k>', ':cprev<CR>', { silent = true })
+-- No <C-j>/<C-k> for :cnext/:cprev: C-j is the tmux prefix and never reaches
+-- Neovim. The built-in ]q and [q do the same.
 
 -- Open file explorer and close other windows
 vim.keymap.set('n', '<leader>e', ':Vex<CR><C-w>o', { silent = true })
