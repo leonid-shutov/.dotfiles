@@ -3,8 +3,9 @@
 # Surface Pro 8 front camera: the patched ov5693 driver as a DKMS package
 # (ov5693-surface/README.md explains the patches), libcamera for PipeWire, cam
 # for testing, and the user settings that hand the camera to apps. Everything
-# it needs sits in this folder. Run after setup/surface, which brings the
-# linux-surface kernel and headers. On any other machine it exits at once.
+# it needs sits in this folder. The linux-surface kernel and headers come from
+# setup/surface-kernel; if they arrive after this runs, the DKMS pacman hook
+# builds the module from /usr/src then. On any other machine it exits at once.
 
 set -euo pipefail
 shopt -s nullglob
