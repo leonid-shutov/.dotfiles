@@ -22,6 +22,8 @@ o.rebind("SUPER + SHIFT + M", "Music", "omarchy-launch-or-focus-tui rptui")
 -- SUPER + SPACE is the keyboard layout toggle now, so the Omarchy menu moves to a free key.
 o.rebind("SUPER + M", "Omarchy menu", "omarchy-menu toggle")
 
+o.rebind("SUPER + SHIFT + E", "Email addresses", [[email=$(omarchy-menu-select Email leonid.shutov@hey.com leonid.shutov.main@gmail.com -- --width 450) && sleep 0.2 && wtype "$email"]])
+
 -- Everything else from the old bindings.conf (terminal, tmux, browser, file
 -- manager, editor, Spotify, Signal, Obsidian, 1Password, lazydocker, and the
 -- ChatGPT / Grok / Calendar / Email / YouTube / WhatsApp / Google Messages /
