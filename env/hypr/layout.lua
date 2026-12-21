@@ -6,8 +6,7 @@
 -- One row per app, launched by `launch` (a desktop app), `webapp` (a URL in the
 -- browser), or `tui` (a terminal command, wrapped in a terminal window). `key` is
 -- optional; when set, SUPER + <key> focuses that workspace, overriding whatever
--- Omarchy bound the key to. `move_key` binds a second combo that sends the
--- focused window there.
+-- Omarchy bound the key to.
 
 local layout = {
   -- Numbered workspaces
@@ -27,10 +26,10 @@ local layout = {
   -- workspaces give 11-20 to the external LG monitor and renumber them onto
   -- the laptop's 1-10 whenever it is unplugged. Named workspaces are left alone,
   -- though the bar doesn't list them.
-  { ws = "name:Email", class = "chrome-app.hey.com__-Default", webapp = "https://app.hey.com", key = "E", name = "Email" },
+  { ws = "name:Email", class = "chrome-app.hey.com__-Default", webapp = "https://app.hey.com", key = "E" },
   -- SUPER + C was quattro's "Universal copy", so universal copy is gone here;
   -- plain CTRL + C is unaffected.
-  { ws = "name:Claude", class = "chrome-claude.ai__-Default", webapp = "https://claude.ai", key = "C", name = "Claude" },
+  { ws = "name:Claude", class = "chrome-claude.ai__-Default", webapp = "https://claude.ai", key = "C" },
 }
 
 local wait_for_chromium =
@@ -52,10 +51,7 @@ for _, app in ipairs(layout) do
   end
 
   if app.key then
-    o.rebind("SUPER + " .. app.key, app.name .. " workspace", hl.dsp.focus({ workspace = app.ws }))
-  end
-
-  if app.move_key then
-    o.rebind(app.move_key, "Move window to " .. app.name .. " workspace", hl.dsp.window.move({ workspace = app.ws }))
+    local name = app.ws:gsub("^name:", "")
+    o.rebind("SUPER + " .. app.key, name .. " workspace", hl.dsp.focus({ workspace = app.ws }))
   end
 end
