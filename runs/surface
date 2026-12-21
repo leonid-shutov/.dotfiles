@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+omarchy-hw-surface && omarchy-hw-x86 || exit 0
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+env_dir="$script_dir/../env"
+key_fpr=87DEFA4AB94A99A4C8C3112556C464BAAC421453
+
+if ! sudo pacman-key --list-keys "$key_fpr" &>/dev/null; then
+    key_file=$(mktemp)
+    trap 'rm -f "$key_file"' EXIT
+    curl -fsSL https://raw.githubusercontent.com/linux-surface/linux-surface/master/pkg/keys/surface.asc -o "$key_file"
+    actual_fpr=$(gpg --show-keys --with-colons "$key_file" | awk -F: '/^fpr/ { print $10; exit }')
+    if [[ $actual_fpr != "$key_fpr" ]]; then
+        echo "linux-surface key fingerprint mismatch: $actual_fpr" >&2
+        exit 1
+    fi
+    sudo pacman-key --add "$key_file"
+fi
+sudo pacman-key --lsign-key "$key_fpr"
+
+sudo install -Dm644 "$env_dir/pacman/custom-repos.conf" /etc/pacman.d/custom-repos.conf
+
+hook_dir="$HOME/.config/omarchy/hooks/pre-refresh-pacman.d"
+mkdir -p "$hook_dir"
+cp "$env_dir/omarchy/hooks/pre-refresh-pacman.d/add-custom-repo" "$hook_dir/add-custom-repo"
+bash "$hook_dir/add-custom-repo"
+
+omarchy update
+sudo pacman -S --needed linux-surface linux-surface-headers iptsd
+
+omarchy kernel set linux-surface
