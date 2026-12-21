@@ -11,8 +11,9 @@ vim.keymap.set('n', '<leader>e', ':Vex<CR><C-w>o', { silent = true })
 -- Reload config
 vim.keymap.set('n', '<leader><CR>', ':so ~/.config/nvim/init.lua<CR>', { silent = true })
 
--- Comment current line
-vim.keymap.set('n', '<leader>/', '0i//<ESC>', { silent = true })
+-- Toggle comments with the built-in gc, which knows each filetype's syntax
+vim.keymap.set('n', '<leader>/', 'gcc', { remap = true, silent = true })
+vim.keymap.set('x', '<leader>/', 'gc', { remap = true, silent = true })
 
 -- Copy to system clipboard
 vim.keymap.set('v', '<leader>y', '"+y', { silent = true })
