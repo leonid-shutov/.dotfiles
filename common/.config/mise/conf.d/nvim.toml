@@ -1,0 +1,9 @@
+# Language servers for nvim. The npm ones run on node; a node pinned in
+# config.toml overrides the one here, since config.toml beats conf.d.
+[tools]
+node = "lts"
+"npm:typescript" = "latest"  # TypeScript 7, its tsc is also the language server
+"npm:pyright" = "latest"
+"npm:vscode-langservers-extracted" = "latest"
+"github:docker/docker-language-server" = "latest"
+lua-language-server = "latest"
