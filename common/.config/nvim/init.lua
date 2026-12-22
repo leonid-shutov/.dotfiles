@@ -1,4 +1,5 @@
 require('set')
 require('remap')
 require('pack')
+require('treesitter')
 require('lazygit')

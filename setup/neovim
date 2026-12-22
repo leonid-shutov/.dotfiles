@@ -2,10 +2,12 @@
 
 set -e
 
-# ripgrep backs search, fzf backs cdc and cdd.
+# ripgrep backs search, fzf backs cdc and cdd. nvim-treesitter builds its
+# parsers with tree-sitter-cli and a C compiler (on macOS, the Xcode tools).
 if command -v pacman >/dev/null; then
-    sudo pacman -S --needed ripgrep fzf
+    sudo pacman -S --needed ripgrep fzf tree-sitter-cli gcc
 elif command -v brew >/dev/null; then
-    brew install ripgrep fzf
+    xcode-select -p >/dev/null || xcode-select --install
+    brew install ripgrep fzf tree-sitter-cli
 fi
 
