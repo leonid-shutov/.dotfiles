@@ -1,3 +1,6 @@
+-- Plugins, each configured in its own file under plugin/, which nvim loads
+-- after init.lua.
+
 -- nvim-treesitter only works with the parser versions it pins, so every
 -- update of the plugin rebuilds the parsers.
 vim.api.nvim_create_autocmd('PackChanged', {
@@ -17,19 +20,3 @@ vim.pack.add({
   { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' },
   'https://github.com/neovim/nvim-lspconfig',
 })
-
-vim.cmd.colorscheme('github_dark_default')
-
-local fzf = require('fzf-lua')
-vim.keymap.set('n', '<leader>p', fzf.files)
-vim.keymap.set('n', '<leader>ff', fzf.live_grep)
-vim.keymap.set('n', '<leader>fb', fzf.buffers)
-
-local harpoon = require('harpoon')
-harpoon:setup()
-vim.keymap.set('n', '<leader>a', function() harpoon:list():add() end)
-vim.keymap.set('n', '<C-e>', function() harpoon.ui:toggle_quick_menu(harpoon:list()) end)
-vim.keymap.set('n', '<C-h>', function() harpoon:list():select(1) end)
-vim.keymap.set('n', '<C-t>', function() harpoon:list():select(2) end)
-vim.keymap.set('n', '<C-n>', function() harpoon:list():select(3) end)
-vim.keymap.set('n', '<C-s>', function() harpoon:list():select(4) end)
