@@ -8,8 +8,8 @@ vim.g.mapleader = " "
 -- Open file explorer and close other windows
 vim.keymap.set('n', '<leader>e', ':Vex<CR><C-w>o', { silent = true })
 
--- Reload config
-vim.keymap.set('n', '<leader><CR>', ':so ~/.config/nvim/init.lua<CR>', { silent = true })
+-- Restart nvim with the same files open, the whole config read anew
+vim.keymap.set('n', '<leader><CR>', '<cmd>restart<CR>')
 
 -- Toggle comments with the built-in gc, which knows each filetype's syntax
 vim.keymap.set('n', '<leader>/', 'gcc', { remap = true, silent = true })
