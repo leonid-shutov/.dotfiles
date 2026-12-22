@@ -15,6 +15,7 @@ vim.pack.add({
   'https://github.com/nvim-lua/plenary.nvim',
   { src = 'https://github.com/ThePrimeagen/harpoon', version = 'harpoon2' },
   { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main' },
+  'https://github.com/neovim/nvim-lspconfig',
 })
 
 vim.cmd.colorscheme('github_dark_default')
