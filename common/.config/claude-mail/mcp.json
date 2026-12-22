@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "hey": {
+      "type": "stdio",
+      "command": "hey",
+      "args": ["mcp", "--read-only", "--domains", "boxes,search,threads"]
+    }
+  }
+}

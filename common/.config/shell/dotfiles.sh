@@ -50,3 +50,10 @@ cdc() {
         tmux switch-client -t "$selected_name"
     fi
 }
+
+heymail() {
+  claude --tools "" --strict-mcp-config \
+    --mcp-config "$HOME/.config/claude-mail/mcp.json" \
+    --settings "$HOME/.config/claude-mail/settings.json" \
+    "$@"
+}
