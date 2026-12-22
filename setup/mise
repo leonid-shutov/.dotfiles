@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+set -e
+
+# mise manages node and the other tools listed in ~/.config/mise, the language
+# servers nvim uses among them (conf.d/nvim.toml). Omarchy ships it as
+# mise-bin, which the mise package would replace, so a mise already on PATH
+# is kept as it is.
+if ! command -v mise >/dev/null; then
+    if command -v pacman >/dev/null; then
+        sudo pacman -S --needed mise
+    elif command -v brew >/dev/null; then
+        brew install mise
+    fi
+fi
+
+(cd ~ && mise install)
