@@ -7,6 +7,12 @@ if [[ $(uname) == Darwin ]]; then
   export LG_CONFIG_FILE=$HOME/.config/lazygit/config.yml
 fi
 
+# mise puts node and the language servers nvim uses on PATH. Omarchy activates
+# it before this file runs (MISE_SHELL is then set); anywhere else, this does.
+if [[ -z ${MISE_SHELL:-} ]] && command -v mise >/dev/null; then
+  eval "$(mise activate "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"
+fi
+
 cdd() {
   selected=$(find $HOME -maxdepth 2 -mindepth 1 -type d | fzf)
 
