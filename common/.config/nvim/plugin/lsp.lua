@@ -44,7 +44,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('n', '[g', function() vim.diagnostic.jump({ count = -1, float = true }) end)
     map('n', ']g', function() vim.diagnostic.jump({ count = 1, float = true }) end)
     map('n', '<leader>rn', vim.lsp.buf.rename)
-    map({ 'n', 'x' }, '<leader>f', vim.lsp.buf.format)
 
     -- Completion pops up on the server's trigger characters, such as ".".
     if client:supports_method('textDocument/completion') then
