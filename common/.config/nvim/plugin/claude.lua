@@ -40,9 +40,22 @@ local function send(lines)
   elseif #panes == 1 then
     to(panes[1])
   else
-    vim.ui.select(panes, { prompt = 'Claude', format_item = function(p) return p.label end }, function(pane)
-      if pane then to(pane) end
-    end)
+    -- A small menu walked with j and k: Enter picks, q or Esc cancels.
+    local labels, by_label = {}, {}
+    for _, pane in ipairs(panes) do
+      table.insert(labels, pane.label)
+      by_label[pane.label] = pane
+    end
+    require('fzf-lua').fzf_exec(labels, {
+      winopts = { title = ' Claude ', height = #labels + 2, width = 0.5, row = 0.4 },
+      fzf_opts = { ['--no-input'] = true },
+      keymap = { fzf = { j = 'down', k = 'up', q = 'abort' } },
+      actions = {
+        default = function(selected)
+          if selected[1] then to(by_label[selected[1]]) end
+        end,
+      },
+    })
   end
 end
 
