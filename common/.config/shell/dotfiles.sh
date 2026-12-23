@@ -13,19 +13,6 @@ if [[ -z ${MISE_SHELL:-} ]] && command -v mise >/dev/null; then
   eval "$(mise activate "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"
 fi
 
-cdd() {
-  selected=$(find $HOME -maxdepth 2 -mindepth 1 -type d | fzf)
-
-  echo $selected
-
-  if [[ -z "$selected" ]]; then
-    return 0
-  fi
-
-  cd "$selected"
-  nvim .
-}
-
 # Pick a project and open its tmux session; prefix f does the same in a popup.
 cdc() {
   "$HOME/.config/tmux/cdc" "$@"
