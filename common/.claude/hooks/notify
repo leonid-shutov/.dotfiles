@@ -2,7 +2,7 @@
 #
 # A desktop notification when a Claude Code session waits for you: on Stop
 # (the turn is over) and on Notification (a permission prompt or an MCP form).
-# Claude Code passes the event as JSON on stdin. setup/claude-notify registers
+# Claude Code passes the event as JSON on stdin. setup/claude-settings registers
 # this script in ~/.claude/settings.json.
 #
 # Nothing is sent while you are looking at the session: its tmux pane shown on
