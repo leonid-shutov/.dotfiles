@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+#
+# A desktop notification when a Claude Code session waits for you: on Stop
+# (the turn is over) and on Notification (a permission prompt or an MCP form).
+# Claude Code passes the event as JSON on stdin. setup/claude-notify registers
+# this script in ~/.claude/settings.json.
+#
+# Nothing is sent while you are looking at the session: its tmux pane shown on
+# an attached client, inside the terminal window that has the focus.
+
+input=$(cat)
+field() { jq -r "$1 // empty" <<<"$input"; }
+
+project=$(basename "$(field .cwd)")
+
+case $(field .hook_event_name) in
+  Stop)
+    # Background work still running wakes Claude by itself: not your turn yet.
+    [[ $(field '.background_tasks | length') -gt 0 ]] && exit 0
+    title="$project: Claude закончил"
+    body=$(field .last_assistant_message | tr '\n' ' ' | cut -c1-160)
+    ;;
+  Notification)
+    title="$project: Claude ждёт"
+    body=$(field .message)
+    ;;
+  *) exit 0 ;;
+esac
+
+# The pid of the app in front: the focused Hyprland window, or the frontmost
+# macOS app (lsappinfo needs no accessibility permission, unlike osascript).
+front_pid() {
+  if command -v hyprctl >/dev/null; then
+    hyprctl activewindow -j | jq -r '.pid // empty'
+  elif command -v lsappinfo >/dev/null; then
+    lsappinfo info -only pid "$(lsappinfo front)" | sed -n 's/.*=//p'
+  fi
+}
+
+# True when pid $2 is $1 or one of its ancestors.
+descends_from() {
+  local pid=$1
+  while [[ -n $pid && $pid -gt 1 ]]; do
+    [[ $pid == "$2" ]] && return 0
+    pid=$(ps -o ppid= -p "$pid" | tr -d ' ')
+  done
+  return 1
+}
+
+# A client shows this pane when it is the active pane of the client's window;
+# the terminal that runs the client is one of the client's ancestors.
+in_view() {
+  [[ -n ${TMUX_PANE:-} ]] || return 1
+  local front
+  front=$(front_pid)
+  [[ -n $front ]] || return 1
+  tmux list-clients -F '#{client_pid} #{pane_id}' | {
+    while read -r client pane; do
+      [[ $pane == "$TMUX_PANE" ]] && descends_from "$client" "$front" && exit 0
+    done
+    exit 1
+  }
+}
+
+in_view && exit 0
+
+if command -v notify-send >/dev/null; then
+  notify-send --app-name "Claude Code" "$title" "$body"
+elif command -v osascript >/dev/null; then
+  osascript -e 'on run argv' \
+    -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+    -e 'end run' "$title" "$body"
+fi
+exit 0

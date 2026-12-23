@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Registers ~/.claude/hooks/notify (linked from the dotfiles) for the Claude
+# Code events that leave a session waiting for you. settings.json itself stays
+# out of the repo, as it holds per-machine settings, so the hooks are merged
+# into it: added once, the rest of the file left as it is.
+settings=$HOME/.claude/settings.json
+command='$HOME/.claude/hooks/notify'
+
+[[ -f $settings ]] || echo '{}' > "$settings"
+
+updated=$(jq --arg cmd "$command" '
+  def add($event; $matcher):
+    .hooks[$event] //= []
+    | if any(.hooks[$event][].hooks[]?; .command == $cmd) then .
+      else .hooks[$event] += [
+        { hooks: [{ type: "command", command: $cmd }] }
+        + (if $matcher == "" then {} else { matcher: $matcher } end)
+      ] end;
+  add("Stop"; "")
+  | add("Notification"; "permission_prompt|elicitation_dialog|elicitation_url_dialog")
+' "$settings")
+
+if [[ $updated != "$(jq . "$settings")" ]]; then
+    cp "$settings" "$settings.bak.$(date +%Y%m%d%H%M%S)"
+    printf '%s\n' "$updated" > "$settings"
+    echo "hooks added to $settings"
+fi
