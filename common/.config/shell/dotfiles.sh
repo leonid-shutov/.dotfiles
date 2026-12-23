@@ -31,6 +31,16 @@ cdc() {
   "$HOME/.config/tmux/cdc" "$@"
 }
 
+# A bare `tmux` goes back to the session used last, and starts one called main
+# only when there is none, instead of a new numbered session every time.
+tmux() {
+  if (( $# == 0 )); then
+    command tmux attach-session 2>/dev/null || command tmux new-session -s main
+  else
+    command tmux "$@"
+  fi
+}
+
 heymail() {
   claude --tools "" --strict-mcp-config \
     --mcp-config "$HOME/.config/claude-mail/mcp.json" \
