@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+set -e
+
+# AeroSpace tiles windows on macOS (mac/.config/aerospace). It is an app, so it
+# comes from its author's Homebrew tap rather than from mise.
+[[ $(uname) == Darwin ]] || exit 0
+
+brew list --cask aerospace >/dev/null 2>&1 || brew install --cask nikitabobko/tap/aerospace
