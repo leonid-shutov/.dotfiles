@@ -1,39 +1,40 @@
 #!/usr/bin/env bash
 #
-# Picks a project and switches to its tmux session, creating the session and
+# Picks a folder and switches to its tmux session, creating the session and
 # its windows when there is none. Runs as `cdc` from a shell (outside tmux it
 # attaches), or in a popup on prefix f.
 #
-# The projects are the folders right under the roots below, those zoxide saw
-# most recently first. A new session gets its windows from the project's own
-# .ready_tmux, or else from ~/.ready_tmux: run in the project folder, with the
-# session name as its argument.
+# The list starts with every folder zoxide knows, at any depth, most used
+# first; Omarchy's cd feeds zoxide, so a folder is there once you have been in
+# it. Then come all the folders in $HOME two levels deep, for the ones never
+# visited. A new session gets its windows from the folder's own .ready_tmux,
+# or else from ~/.ready_tmux: run in the folder, with the session name as its
+# argument.
 
 set -euo pipefail
 
-roots=("$HOME/Repositories" "$HOME/Projects" "$HOME/Work" "$HOME/src")
+# Folders never worth opening: caches, dependencies, repository internals.
+skip='/(\.cache|\.git|\.npm|node_modules|__pycache__|\.venv)(/|$)'
 
-projects() {
-  local all recent=
-  all=$(find "${roots[@]}" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
-  if command -v zoxide >/dev/null; then
-    recent=$(zoxide query --list 2>/dev/null || true)
-  fi
-  # A folder zoxide knows counts for the project it is in, so a visit to
-  # tuigram/src brings tuigram up; then come the projects never visited.
-  awk -v all="$all" '
-    BEGIN { n = split(all, p, "\n") }
-    {
-      for (i = 1; i <= n; i++)
-        if (($0 == p[i] || index($0, p[i] "/") == 1) && !seen[p[i]]++) print p[i]
-    }
-    END { for (i = 1; i <= n; i++) if (p[i] != "" && !seen[p[i]]++) print p[i] }
-  ' <<<"$recent"
+folders() {
+  {
+    if command -v zoxide >/dev/null; then zoxide query --list 2>/dev/null || true; fi
+    find "$HOME" -mindepth 1 -maxdepth 2 -type d 2>/dev/null | sort
+  } | grep -Ev "$skip" | awk '!seen[$0]++'
 }
 
-picked=$(projects | sed "s:^$HOME/:~/:" | fzf --reverse --prompt 'project> ') || exit 0
-dir=$HOME/${picked#\~/}
-name=$(basename "$dir" | tr '.,: ' '____')
+picked=$(folders | sed "s:^$HOME:~:" | fzf --reverse --prompt 'folder> ') || exit 0
+dir=${picked/#\~/$HOME}
+
+# Sessions are named after the folder. When a session of that name is open in
+# another folder (~/Repositories/tuigram and ~/.config/tuigram), the parent
+# goes in front: _config/tuigram.
+session_name() { tr '.,: ' '____' <<<"$1"; }
+name=$(session_name "$(basename "$dir")")
+if tmux has-session -t "=$name" 2>/dev/null &&
+  [[ $(tmux display-message -p -t "=$name:" '#{session_path}') != "$dir" ]]; then
+  name=$(session_name "$(basename "$(dirname "$dir")")/$(basename "$dir")")
+fi
 
 # cdc opens the session in the folder without a cd, so zoxide is told here.
 if command -v zoxide >/dev/null; then zoxide add "$dir"; fi
