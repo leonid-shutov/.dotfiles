@@ -4,3 +4,7 @@ os:
 git:
   diffRenderers:
     - command: delta --dark --paging=never --syntax-theme="GitHub Dark Default"
+    # | switches to it: a diff by syntax rather than by line, so code that was
+    # only reindented, rewrapped or moved shows as unchanged.
+    - type: extDiff
+      command: difft --color=always --width={{width}} --context={{diffContext}}

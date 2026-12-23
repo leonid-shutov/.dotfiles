@@ -1,8 +1,9 @@
 # The tools the rest of the dotfiles configure. Omarchy ships all of them but
-# delta, so on Linux (taken to be Omarchy) mise installs only delta; on macOS,
-# where nothing else does, it installs them all.
+# delta and difftastic, so on Linux (taken to be Omarchy) mise installs only
+# those two; on macOS, where nothing else does, it installs them all.
 [tools]
 delta = "latest" # lazygit renders diffs with it
+difftastic = "latest" # lazygit's second diff renderer, by syntax
 tmux = { version = "latest", os = ["macos"] }
 lazygit = { version = "latest", os = ["macos"] }
 # The GitHub theme the dotfiles link in only loads after a cache rebuild.
