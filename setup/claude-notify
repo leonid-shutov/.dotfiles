@@ -2,6 +2,9 @@
 
 set -euo pipefail
 
+# Only where Claude Code is installed; run setup again after installing it.
+command -v claude >/dev/null || exit 0
+
 # Registers ~/.claude/hooks/notify (linked from the dotfiles) for the Claude
 # Code events that leave a session waiting for you. settings.json itself stays
 # out of the repo, as it holds per-machine settings, so the hooks are merged
@@ -9,6 +12,7 @@ set -euo pipefail
 settings=$HOME/.claude/settings.json
 command='$HOME/.claude/hooks/notify'
 
+mkdir -p "${settings%/*}"
 [[ -f $settings ]] || echo '{}' > "$settings"
 
 updated=$(jq --arg cmd "$command" '
