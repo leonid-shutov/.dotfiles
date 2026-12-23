@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "$HOME/.claude/hooks/notify" }] }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog|elicitation_url_dialog",
+        "hooks": [{ "type": "command", "command": "$HOME/.claude/hooks/notify" }]
+      }
+    ]
+  },
+  "voice": { "mode": "hold" }
+}

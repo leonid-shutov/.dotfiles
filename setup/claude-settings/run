@@ -5,33 +5,23 @@ set -euo pipefail
 # Only where Claude Code is installed; run setup again after installing it.
 command -v claude >/dev/null || exit 0
 
-# The Claude Code settings the dotfiles keep. settings.json itself stays out of
-# the repo, as it holds per-machine settings, so these are merged into it, the
-# rest of the file left as it is:
+# The Claude Code settings the dotfiles keep, in settings.json beside this
+# script, laid over ~/.claude/settings.json: a key set there replaces the local
+# one, the rest of the file is left as it is. The local file stays out of the
+# repo, as Claude Code writes to it (/model, /voice, plugins) and auto mode
+# reads its trusted environment only from there.
 #
-# - ~/.claude/hooks/notify (linked from the dotfiles) runs on the events that
-#   leave a session waiting for you;
-# - dictation records while Space is held, so speech can follow text already
-#   in the prompt, such as the reference nvim's <leader>c types there (tap
-#   mode starts recording only in an empty prompt).
+# - hooks: ~/.claude/hooks/notify on the events that leave a session waiting;
+# - voice.mode: dictation records while Space is held, so speech can follow
+#   text already in the prompt, such as the reference nvim's <leader>c types
+#   (tap mode starts recording only in an empty prompt).
+dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 settings=$HOME/.claude/settings.json
-command='$HOME/.claude/hooks/notify'
 
 mkdir -p "${settings%/*}"
 [[ -f $settings ]] || echo '{}' > "$settings"
 
-updated=$(jq --arg cmd "$command" '
-  def add($event; $matcher):
-    .hooks[$event] //= []
-    | if any(.hooks[$event][].hooks[]?; .command == $cmd) then .
-      else .hooks[$event] += [
-        { hooks: [{ type: "command", command: $cmd }] }
-        + (if $matcher == "" then {} else { matcher: $matcher } end)
-      ] end;
-  add("Stop"; "")
-  | add("Notification"; "permission_prompt|elicitation_dialog|elicitation_url_dialog")
-  | .voice.mode = "hold"
-' "$settings")
+updated=$(jq -s '.[0] * .[1]' "$settings" "$dir/settings.json")
 
 if [[ $updated != "$(jq . "$settings")" ]]; then
     cp "$settings" "$settings.bak.$(date +%Y%m%d%H%M%S)"
