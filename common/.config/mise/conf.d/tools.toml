@@ -1,0 +1,15 @@
+# The tools the rest of the dotfiles configure. Omarchy ships all of them but
+# delta, so on Linux (taken to be Omarchy) mise installs only delta; on macOS,
+# where nothing else does, it installs them all.
+[tools]
+delta = "latest" # lazygit renders diffs with it
+tmux = { version = "latest", os = ["macos"] }
+lazygit = { version = "latest", os = ["macos"] }
+# The GitHub theme the dotfiles link in only loads after a cache rebuild.
+bat = { version = "latest", os = ["macos"], postinstall = "bat cache --build" }
+fzf = { version = "latest", os = ["macos"] }
+ripgrep = { version = "latest", os = ["macos"] }
+# nvim needs 0.12; nvim-treesitter builds parsers with tree-sitter and a C
+# compiler, which on macOS comes with the Xcode tools Homebrew installs.
+neovim = { version = "latest", os = ["macos"] }
+tree-sitter = { version = "latest", os = ["macos"] }
