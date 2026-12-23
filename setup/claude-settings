@@ -5,10 +5,15 @@ set -euo pipefail
 # Only where Claude Code is installed; run setup again after installing it.
 command -v claude >/dev/null || exit 0
 
-# Registers ~/.claude/hooks/notify (linked from the dotfiles) for the Claude
-# Code events that leave a session waiting for you. settings.json itself stays
-# out of the repo, as it holds per-machine settings, so the hooks are merged
-# into it: added once, the rest of the file left as it is.
+# The Claude Code settings the dotfiles keep. settings.json itself stays out of
+# the repo, as it holds per-machine settings, so these are merged into it, the
+# rest of the file left as it is:
+#
+# - ~/.claude/hooks/notify (linked from the dotfiles) runs on the events that
+#   leave a session waiting for you;
+# - dictation records while Space is held, so speech can follow text already
+#   in the prompt, such as the reference nvim's <leader>c types there (tap
+#   mode starts recording only in an empty prompt).
 settings=$HOME/.claude/settings.json
 command='$HOME/.claude/hooks/notify'
 
@@ -25,10 +30,11 @@ updated=$(jq --arg cmd "$command" '
       ] end;
   add("Stop"; "")
   | add("Notification"; "permission_prompt|elicitation_dialog|elicitation_url_dialog")
+  | .voice.mode = "hold"
 ' "$settings")
 
 if [[ $updated != "$(jq . "$settings")" ]]; then
     cp "$settings" "$settings.bak.$(date +%Y%m%d%H%M%S)"
     printf '%s\n' "$updated" > "$settings"
-    echo "hooks added to $settings"
+    echo "settings merged into $settings"
 fi
