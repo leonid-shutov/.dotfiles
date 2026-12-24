@@ -7,9 +7,9 @@
 # The list starts with every folder zoxide knows, at any depth, most used
 # first; Omarchy's cd feeds zoxide, so a folder is there once you have been in
 # it. Then come all the folders in $HOME two levels deep, for the ones never
-# visited. A new session gets its windows from the folder's own .ready_tmux,
-# or else from ~/.ready_tmux: run in the folder, with the session name as its
-# argument.
+# visited. A new session is one shell in the folder, from which to start an
+# agent, in a worktree (wt) or not. A folder's own .ready_tmux, run there with
+# the session name as its argument, can open more windows.
 
 set -euo pipefail
 
@@ -41,9 +41,7 @@ if command -v zoxide >/dev/null; then zoxide add "$dir"; fi
 
 if ! tmux has-session -t "=$name" 2>/dev/null; then
   tmux new-session -d -s "$name" -c "$dir"
-  layout=$dir/.ready_tmux
-  [[ -x $layout ]] || layout=$HOME/.ready_tmux
-  if [[ -x $layout ]]; then (cd "$dir" && "$layout" "$name"); fi
+  if [[ -x $dir/.ready_tmux ]]; then (cd "$dir" && ./.ready_tmux "$name"); fi
 fi
 
 if [[ -n ${TMUX:-} ]]; then
