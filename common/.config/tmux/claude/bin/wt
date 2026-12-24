@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+#
+# The worktrees of this project in a menu, for Claude Code pairs: a session
+# per feature, each in its own worktree. Run from any folder of the project.
+#
+#   j, k    move                    n       a new one: claude -w
+#   enter   open it                 x       delete it, at once
+#   q, esc  leave
+#
+# Opening one switches to its tmux window if a pair already runs there;
+# otherwise Claude starts in the worktree, resuming its latest session. Started
+# from inside the worktree, Claude returns to it; resumed from the main
+# checkout, it would stay there, edits and all. With --window, as prefix a runs
+# it in a popup, Claude starts in a new tmux window, at a shell prompt that
+# stays when Claude exits; else, in place of this menu.
+#
+# Deleting asks nothing, whatever is unmerged or uncommitted there: the
+# worktree, its branch and the tmux windows open in it go. Commits stay
+# findable for a while (git fsck --unreachable); uncommitted work does not.
+#
+# claude.conf binds prefix a to it with --popup; the shell function wt in
+# dotfiles.sh runs it in the shell.
+
+set -euo pipefail
+
+self=$(realpath "${BASH_SOURCE[0]}")
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+root=$(dirname "$common")
+
+# The worktrees besides the main checkout: folder and branch, tab apart.
+worktrees() {
+  git -C "$root" worktree list --porcelain | awk -v root="$root" '
+    /^worktree / { dir = substr($0, 10) }
+    /^branch /   { branch = substr($0, 19) }
+    /^$/         { if (dir != root) print dir "\t" branch; dir = branch = "" }'
+}
+
+# The newest Claude Code session that worked in folder $1, from the
+# transcripts Claude keeps per project folder, the worktrees' included.
+session() {
+  local projects=$HOME/.claude/projects/${root//[\/.]/-}
+  { grep -lF "\"cwd\":\"$1\"" "$projects"*/*.jsonl 2>/dev/null || true; } | xargs -r ls -t | head -1
+}
+
+title() {
+  { grep -hE '"type":"(custom-title|ai-title)"' "$1" || true; } | tail -1 |
+    jq -r '.customTitle // .aiTitle // empty'
+}
+
+# The tmux window, session:index, a pane of which is in folder $1.
+window() {
+  [[ -n ${TMUX:-} ]] || return 0
+  tmux list-panes -a -F '#{pane_current_path}	#{session_name}:#{window_index}' |
+    awk -F'\t' -v dir="$1" '$1 == dir || index($1, dir "/") == 1 { print $2; exit }'
+}
+
+# A row per worktree: its folder, then its session's title, or its name when
+# no session has one. With none, a row saying so, on which enter makes one.
+list() {
+  local dir branch file name rows=0
+  while IFS=$'\t' read -r dir branch; do
+    file=$(session "$dir")
+    name=$([[ -n $file ]] && title "$file" || true)
+    printf '%s\t%s\n' "$dir" "${name:-$(basename "$dir")}"
+    rows=$((rows + 1))
+  done < <(worktrees)
+  ((rows)) || printf 'new\tNo worktrees yet: n makes one\n'
+}
+
+# prefix a: the menu in a popup sized to its rows, with room around them;
+# fzf draws its border, the keys on the bottom edge, in the terminal's text
+# colour, as tmux draws the border of cdc's popup; the rest in fzf's colours.
+popup() {
+  local rows count=0 width=48 row
+  rows=$(list | cut -f2)
+  while IFS= read -r row; do
+    [[ -n $row ]] || continue
+    count=$((count + 1))
+    ((${#row} + 12 > width)) && width=$((${#row} + 12))
+  done <<<"$rows"
+  tmux display-popup -B -E -d "$PWD" -w "$width" -h $((count + 4)) "'$self' --window"
+}
+
+# Deletes the worktree in folder $1, whatever is in it: the tmux windows open
+# there (but this one), the worktree and its branch.
+delete() {
+  local branch here
+  branch=$(git -C "$1" branch --show-current 2>/dev/null || true)
+  if [[ -n ${TMUX:-} ]]; then
+    here=$(tmux display-message -p '#{session_name}:#{window_index}')
+    tmux list-panes -a -F '#{pane_current_path}	#{session_name}:#{window_index}' |
+      awk -F'\t' -v dir="$1" '$1 == dir || index($1, dir "/") == 1 { print $2 }' | sort -u |
+      while read -r win; do [[ $win == "$here" ]] || tmux kill-window -t "$win"; done
+  fi
+  git -C "$root" worktree remove --force --force "$1" >/dev/null 2>&1 || rm -rf "$1"
+  git -C "$root" worktree prune
+  [[ -z $branch ]] || git -C "$root" branch -D "$branch" >/dev/null
+}
+
+case ${1:-} in
+  --list) list; exit ;;
+  --popup) popup; exit ;;
+  --delete) [[ $2 == new ]] || delete "$2"; exit ;;
+  --window) window_mode=1 ;;
+esac
+
+# Starts $2 in folder $1: in a new tmux window, at a shell prompt, with
+# --window; else in place of this script.
+start() {
+  if [[ -n ${window_mode:-} ]]; then
+    local win
+    win=$(tmux new-window -P -F '#{window_id}' -c "$1")
+    tmux send-keys -t "$win" -l "$2"
+    tmux send-keys -t "$win" Enter
+  else
+    cd "$1"
+    exec $2
+  fi
+}
+
+picked=$(list | fzf --delimiter '\t' --with-nth 2.. --no-input --no-sort --reverse \
+  --no-info --no-separator --padding 1,2 \
+  --border rounded --border-label ' enter open · n new · x delete ' --border-label-pos 0:bottom \
+  --color 'border:-1,label:-1' \
+  --bind 'j:down,k:up,q:abort' \
+  --bind 'n:become(echo new)' \
+  --bind "x:execute-silent('$self' --delete {1})+reload('$self' --list)" |
+  cut -f1) || exit 0
+
+if [[ $picked == new ]]; then
+  start "$root" 'claude -w'
+  exit
+fi
+
+win=$(window "$picked")
+if [[ -n $win ]]; then
+  exec tmux switch-client -t "$win"
+fi
+
+file=$(session "$picked")
+start "$picked" "claude${file:+ --resume $(basename "$file" .jsonl)}"

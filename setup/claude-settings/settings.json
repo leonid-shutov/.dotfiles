@@ -62,5 +62,11 @@
   },
   "voice": {
     "mode": "hold"
+  },
+  "worktree": {
+    "baseRef": "head",
+    "symlinkDirectories": [
+      "node_modules"
+    ]
   }
 }

@@ -16,7 +16,10 @@ command -v claude >/dev/null || exit 0
 #   state, for the window names;
 # - voice.mode: dictation records while Space is held, so speech can follow
 #   text already in the prompt, such as the reference nvim's <leader>c types
-#   (tap mode starts recording only in an empty prompt).
+#   (tap mode starts recording only in an empty prompt);
+# - worktree: claude -w, as the wt menu runs it, branches from the checkout's
+#   own HEAD, local master with what is merged but not pushed, rather than
+#   origin's, and links node_modules instead of a fresh install in each.
 dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 settings=$HOME/.claude/settings.json
 

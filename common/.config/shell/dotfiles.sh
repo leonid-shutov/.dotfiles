@@ -18,6 +18,13 @@ cdc() {
   "$HOME/.config/tmux/cdc" "$@"
 }
 
+# The worktrees of this project in a menu, for Claude Code pairs: open one,
+# make one, delete one (see ~/.config/tmux/claude/bin/wt). prefix a opens it
+# in a popup; this, in the shell.
+wt() {
+  "$HOME/.config/tmux/claude/bin/wt" "$@"
+}
+
 # A bare `tmux` goes back to the session used last, and starts one called main
 # only when there is none, instead of a new numbered session every time.
 tmux() {
