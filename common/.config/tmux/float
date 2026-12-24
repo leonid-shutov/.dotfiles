@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#
+# A program in a floating pane over the window, in the folder of the pane it
+# was called from: lazygit or nvim in a pair's worktree, whatever agent works
+# there. Being a pane rather than a popup, it leaves every tmux key working and
+# stays with its window. Called again while it is open, it goes back to it
+# instead of opening a second one; that also brings it back when a zoomed pane
+# hides it. tmux.conf binds it as: float <window> <folder> <command...>.
+#
+# lazygit draws with the terminal's 16 colours, so the pane gets those of
+# nvim's github_dark_default, the contrast it had inside nvim, along with the
+# foreground and background nvim's theme gives floating windows; nvim itself
+# draws in its own.
+
+window=$1 dir=$2
+shift 2
+
+palette=(
+  '#0d1117' '#ff7b72' '#3fb950' '#d29922' '#58a6ff' '#bc8cff' '#76e3ea' '#b1bac4'
+  '#161b22' '#ffa198' '#56d364' '#e3b341' '#79c0ff' '#d2a8ff' '#b3f0ff' '#b1bac4'
+)
+
+# Found by a mark set when it opens, the command it was opened with: while
+# lazygit runs nvim, nvim is the pane's command.
+open=$(tmux list-panes -t "$window" -F '#{pane_id}	#{@float}' |
+  awk -F'\t' -v cmd="$*" '$2 == cmd { print $1; exit }')
+
+if [[ -n $open ]]; then
+  tmux select-pane -t "$open"
+  exit
+fi
+
+pane=$(tmux new-pane -P -F '#{pane_id}' -t "$window" -x 100% -y 100% -X 0 -Y 0 \
+  -c "$dir" -s 'fg=#e6edf3,bg=#04070d' "$@")
+tmux set -p -t "$pane" @float "$*"
+for i in "${!palette[@]}"; do
+  tmux set -p -t "$pane" "pane-colours[$i]" "${palette[i]}"
+done
