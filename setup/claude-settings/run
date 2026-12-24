@@ -11,7 +11,9 @@ command -v claude >/dev/null || exit 0
 # repo, as Claude Code writes to it (/model, /voice, plugins) and auto mode
 # reads its trusted environment only from there.
 #
-# - hooks: ~/.claude/hooks/notify on the events that leave a session waiting;
+# - hooks: ~/.claude/hooks/notify on the events that leave a session waiting,
+#   ~/.config/tmux/claude/hooks/tmux-state on every event that changes its
+#   state, for the window names;
 # - voice.mode: dictation records while Space is held, so speech can follow
 #   text already in the prompt, such as the reference nvim's <leader>c types
 #   (tap mode starts recording only in an empty prompt).

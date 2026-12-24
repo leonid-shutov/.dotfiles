@@ -1,14 +1,66 @@
 {
   "hooks": {
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "$HOME/.claude/hooks/notify" }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/notify"
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.config/tmux/claude/hooks/tmux-state"
+          }
+        ]
+      }
     ],
     "Notification": [
       {
         "matcher": "permission_prompt|elicitation_dialog|elicitation_url_dialog",
-        "hooks": [{ "type": "command", "command": "$HOME/.claude/hooks/notify" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/notify"
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.config/tmux/claude/hooks/tmux-state"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.config/tmux/claude/hooks/tmux-state"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.config/tmux/claude/hooks/tmux-state"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.config/tmux/claude/hooks/tmux-state"
+          }
+        ]
       }
     ]
   },
-  "voice": { "mode": "hold" }
+  "voice": {
+    "mode": "hold"
+  }
 }
