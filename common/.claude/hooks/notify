@@ -17,11 +17,11 @@ case $(field .hook_event_name) in
   Stop)
     # Background work still running wakes Claude by itself: not your turn yet.
     [[ $(field '.background_tasks | length') -gt 0 ]] && exit 0
-    title="$project: Claude закончил"
+    title="$project: Claude is done"
     body=$(field .last_assistant_message | tr '\n' ' ' | cut -c1-160)
     ;;
   Notification)
-    title="$project: Claude ждёт"
+    title="$project: Claude is waiting"
     body=$(field .message)
     ;;
   *) exit 0 ;;
